@@ -1,5 +1,7 @@
 # 0FluffStart Clipper
 
+> **Status: Experimental** — This extension is currently in early development and requires the `development` branch of `0FluffStart` until the next Chrome Web Store release.
+
 A minimalist companion browser extension for **[0FluffStart](https://github.com/jbuilds-g/0FluffStart)** that lets you save the current tab directly to your dashboard or folders in one click.
 
 ## Features
@@ -15,16 +17,19 @@ A minimalist companion browser extension for **[0FluffStart](https://github.com/
 - **[0FluffStart](https://github.com/jbuilds-g/0FluffStart)** installed and enabled (with the cross-extension background bridge).
 - **Node.js** (only needed to run `scripts/build.js` for packaging Chrome/Firefox builds).
 
-> **Note (Pre-Release Testing):** The current Chrome Web Store release of `0FluffStart` (`lgfflmhehhgomnkonfaljnfilangoebb`) does not include the background bridge yet. Until the next store update is published, load `0FluffStart` from its [`development` branch](https://github.com/jbuilds-g/0FluffStart/tree/development) as an unpacked extension to use `0FluffStart Clipper`.
+> **Note (Experimental / Pre-Release Testing):** The current Chrome Web Store release of `0FluffStart` (`lgfflmhehhgomnkonfaljnfilangoebb`) does not include the background bridge yet. Until the next store update is published, load `0FluffStart` from its [`development` branch](https://github.com/jbuilds-g/0FluffStart/tree/development) as an unpacked extension to use `0FluffStart Clipper`.
 
 ## Building Chrome & Firefox Packages
 
-1. Open the `0fluffstart-clipper` folder in VS Code.
-2. Open the integrated terminal (`Ctrl+`` ` or **Terminal → New Terminal**) and run:
-
-```bash
-node scripts/build.js
-```
+1. Clone or download this repository:
+   ```bash
+   git clone [https://github.com/jbuilds-g/0fluffstart-clipper.git](https://github.com/jbuilds-g/0fluffstart-clipper.git)
+   ```
+2. Open the `0fluffstart-clipper` folder in VS Code.
+3. Open the integrated terminal (`Ctrl+`` ` or **Terminal → New Terminal**) and run:
+   ```bash
+   node scripts/build.js
+   ```
 
 This generates:
 
@@ -43,14 +48,16 @@ This generates:
 
 ### 2. Install `0FluffStart Clipper`
 
-- **Chrome / Chromium**:
-  1. Open `chrome://extensions` with **Developer mode** enabled.
-  2. Click **Load unpacked** and select `0fluffstart-clipper/dist/chrome` (or the root `0fluffstart-clipper` folder).
-  3. By default, the clipper targets `0FluffStart`'s Chrome Web Store ID (`lgfflmhehhgomnkonfaljnfilangoebb`). Since you are testing the unpacked `development` build, click the **⚙** button in the clipper popup, paste the Extension ID from step 1, and click **Apply**.
-- **Firefox**:
-  1. Run `node scripts/build.js` first so `dist/firefox/manifest.json` is generated from `manifest.firefox.json`.
-  2. Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on...**, and select `0fluffstart-clipper/dist/firefox/manifest.json`.
-  3. Firefox automatically connects to `0fluffstart-v2@extension.local`.
+1. Clone or download [0fluffstart-clipper](https://github.com/jbuilds-g/0fluffstart-clipper) (and run `node scripts/build.js` if you want `dist/` builds).
+2. Load it in your browser:
+   - **Chrome / Chromium**:
+     1. Open `chrome://extensions` with **Developer mode** enabled.
+     2. Click **Load unpacked** and select `0fluffstart-clipper/dist/chrome` (or the root `0fluffstart-clipper` folder).
+     3. By default, the clipper targets `0FluffStart`'s Chrome Web Store ID (`lgfflmhehhgomnkonfaljnfilangoebb`). Since you are testing the unpacked `development` build, click the **⚙** button in the clipper popup, paste the Extension ID from step 1, and click **Apply**.
+   - **Firefox**:
+     1. Make sure you ran `node scripts/build.js` so `dist/firefox/manifest.json` is generated from `manifest.firefox.json`.
+     2. Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on...**, and select `0fluffstart-clipper/dist/firefox/manifest.json`.
+     3. Firefox automatically connects to `0fluffstart-v2@extension.local`.
 
 ## Project Structure
 
