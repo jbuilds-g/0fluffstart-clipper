@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Save to 0FluffStart</title>
+    <link id="popup-stylesheet" rel="stylesheet" href="css/popup.css" />
+  </head>
+  <body>
+    <main class="clipper">
+      <header class="clipper-header">
+        <h1 class="clipper-title">Save to 0FluffStart</h1>
+        <button
+          type="button"
+          id="toggle-settings-btn"
+          class="icon-btn"
+          title="Target Extension ID"
+          aria-expanded="false"
+          aria-controls="settings-panel"
+        >
+          ⚙
+        </button>
+      </header>
+
+      <section id="settings-panel" class="settings-panel" hidden>
+        <label class="field-label" for="target-id-input">
+          0FluffStart Extension ID
+        </label>
+        <div class="inline-row">
+          <input
+            id="target-id-input"
+            type="text"
+            class="field-input"
+            placeholder="Extension ID"
+            spellcheck="false"
+          />
+          <button type="button" id="save-target-id-btn" class="btn-secondary">
+            Apply
+          </button>
+        </div>
+      </section>
+
+      <div id="status-banner" class="status-banner" hidden></div>
+
+      <form id="clip-form" class="clip-form">
+        <div class="field">
+          <label class="field-label" for="link-name">Name</label>
+          <input
+            id="link-name"
+            type="text"
+            class="field-input"
+            required
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="link-url">URL</label>
+          <input
+            id="link-url"
+            type="url"
+            class="field-input"
+            required
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="folder-select">Destination</label>
+          <select id="folder-select" class="field-input">
+            <option value="">Dashboard</option>
+          </select>
+        </div>
+
+        <div id="new-folder-wrap" class="field" hidden>
+          <label class="field-label" for="new-folder-name">
+            New Folder Name
+          </label>
+          <input
+            id="new-folder-name"
+            type="text"
+            class="field-input"
+            placeholder="e.g. Reading List"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="save-btn" class="btn-primary">
+            Save Quick Link
+          </button>
+        </div>
+      </form>
+    </main>
+
+    <script src="js/popup.js"></script>
+  </body>
+</html>
