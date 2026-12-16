@@ -1,5 +1,6 @@
 # 0FluffStart Clipper
 
+> [!NOTE]
 > **Status: Experimental** — This extension is currently in early development and requires the `development` branch of `0FluffStart` until the next Chrome Web Store release.
 
 A minimalist companion browser extension for **[0FluffStart](https://github.com/jbuilds-g/0FluffStart)** that lets you save the current tab directly to your dashboard or folders in one click.
@@ -17,7 +18,8 @@ A minimalist companion browser extension for **[0FluffStart](https://github.com/
 - **[0FluffStart](https://github.com/jbuilds-g/0FluffStart)** installed and enabled (with the cross-extension background bridge).
 - **Node.js** (only needed to run `scripts/build.js` for packaging Chrome/Firefox builds).
 
-> **Note (Experimental / Pre-Release Testing):** The current Chrome Web Store release of `0FluffStart` (`lgfflmhehhgomnkonfaljnfilangoebb`) does not include the background bridge yet. Until the next store update is published, load `0FluffStart` from its [`development` branch](https://github.com/jbuilds-g/0FluffStart/tree/development) as an unpacked extension to use `0FluffStart Clipper`.
+> [!NOTE]
+> (Experimental / Pre-Release Testing):\*\* The current Chrome Web Store release of `0FluffStart` (`lgfflmhehhgomnkonfaljnfilangoebb`) does not include the background bridge yet. Until the next store update is published, load `0FluffStart` from its [`development` branch](https://github.com/jbuilds-g/0FluffStart/tree/development) as an unpacked extension to use `0FluffStart Clipper`.
 
 ## Building Chrome & Firefox Packages
 
