@@ -14,21 +14,28 @@ A minimalist companion browser extension for **[0FluffStart](https://github.com/
 
 - **[0FluffStart](https://github.com/jbuilds-g/0FluffStart)** installed and enabled (with the cross-extension background bridge).
 
-## Installation (Unpacked / Development)
+> **Note (Pre-Release Testing):** The current Chrome Web Store release of `0FluffStart` (`lgfflmhehhgomnkonfaljnfilangoebb`) does not include the background bridge yet. Until the next store update is published, load `0FluffStart` from its [`development` branch](https://github.com/jbuilds-g/0FluffStart/tree/development) as an unpacked extension to use `0FluffStart Clipper`.
 
-### Chrome / Chromium
+## Installation & Testing (Unpacked)
 
-1. Open `chrome://extensions` and enable **Developer mode**.
-2. Click **Load unpacked** and select the `0fluffstart-clipper` folder.
-3. By default, the clipper targets `0FluffStart`'s Chrome Web Store ID (`lgfflmhehhgomnkonfaljnfilangoebb`).
-   - If you are testing a local unpacked build of `0FluffStart`, click the **⚙** button in the clipper popup and paste your local `0FluffStart` Extension ID.
+### 1. Set up `0FluffStart` (`development` branch)
 
-### Firefox
+1. Clone or download the `development` branch of [0FluffStart](https://github.com/jbuilds-g/0FluffStart/tree/development).
+2. _(Optional)_ Run `node scripts/build.js` to generate `dist/chrome` and `dist/firefox` (or load the root folder directly for Chrome).
+3. Load `0FluffStart` in your browser:
+   - **Chrome**: Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select the `0FluffStart` folder (or `dist/chrome`). Copy the generated Extension ID.
+   - **Firefox**: Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on...**, and select `dist/firefox/manifest.json`.
 
-1. Copy `manifest.firefox.json` to `manifest.json` (or package a Firefox build).
-2. Open `about:debugging#/runtime/this-firefox`.
-3. Click **Load Temporary Add-on...** and select `manifest.json`.
-4. Firefox automatically connects to `0fluffstart-v2@extension.local`.
+### 2. Install `0FluffStart Clipper`
+
+- **Chrome / Chromium**:
+  1. Open `chrome://extensions` with **Developer mode** enabled.
+  2. Click **Load unpacked** and select the `0fluffstart-clipper` folder.
+  3. By default, the clipper targets `0FluffStart`'s Chrome Web Store ID (`lgfflmhehhgomnkonfaljnfilangoebb`). Since you are testing the unpacked `development` build, click the **⚙** button in the clipper popup, paste the Extension ID from step 1, and click **Apply**.
+- **Firefox**:
+  1. Copy `manifest.firefox.json` to `manifest.json` (or build a Firefox package).
+  2. Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on...**, and select `manifest.json`.
+  3. Firefox automatically connects to `0fluffstart-v2@extension.local`.
 
 ## Project Structure
 
