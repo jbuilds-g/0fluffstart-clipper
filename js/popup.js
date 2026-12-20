@@ -24,6 +24,9 @@ const els = {
 };
 
 let activeTargetId = DEFAULT_MAIN_ID;
+let existingLinks = [];
+let folderNameById = new Map();
+let isConnected = false;
 
 function showStatus(message, type = "info") {
   els.status.textContent = message;
@@ -34,6 +37,62 @@ function showStatus(message, type = "info") {
 function clearStatus() {
   els.status.hidden = true;
   els.status.textContent = "";
+}
+
+function normalizeUrlForCompare(raw) {
+  if (typeof raw !== "string") return "";
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  try {
+    const withScheme = /^[a-z0-9+-.]+:/i.test(trimmed)
+      ? trimmed
+      : `https://${trimmed}`;
+    const parsed = new URL(withScheme);
+    const host = parsed.host.toLowerCase().replace(/^www\./, "");
+    const pathname =
+      parsed.pathname.length > 1
+        ? parsed.pathname.replace(/\/+$/, "")
+        : parsed.pathname === "/"
+          ? ""
+          : parsed.pathname;
+    return `${parsed.protocol.toLowerCase()}//${host}${pathname}${parsed.search}${parsed.hash}`;
+  } catch {
+    return trimmed.toLowerCase().replace(/\/+$/, "");
+  }
+}
+
+function updateDuplicateNotice() {
+  if (!isConnected) return;
+  const candidate = normalizeUrlForCompare(els.urlInput.value);
+  if (!candidate) {
+    clearStatus();
+    els.saveBtn.disabled = false;
+    els.saveBtn.textContent = "Save Quick Link";
+    return;
+  }
+
+  const matches = existingLinks.filter(
+    (item) => normalizeUrlForCompare(item.url) === candidate,
+  );
+
+  if (matches.length === 0) {
+    clearStatus();
+    els.saveBtn.disabled = false;
+    els.saveBtn.textContent = "Save Quick Link";
+    return;
+  }
+
+  const first = matches[0];
+  const location = first.parentId
+    ? folderNameById.get(first.parentId) || "a folder"
+    : "Dashboard";
+  const extra = matches.length > 1 ? ` (+${matches.length - 1} more)` : "";
+  showStatus(
+    `Already exists as "${first.name}" in ${location}${extra}.`,
+    "warning",
+  );
+  els.saveBtn.disabled = true;
+  els.saveBtn.textContent = "Already Exists";
 }
 
 function sendToMain(message) {
@@ -58,13 +117,22 @@ function sendToMain(message) {
 
 async function syncFromMain() {
   clearStatus();
+  isConnected = false;
   els.saveBtn.disabled = false;
+  els.saveBtn.textContent = "Save Quick Link";
   try {
     const response = await sendToMain({ type: "GET_STATE" });
     if (!response?.ok) {
       throw new Error(response?.error || "Could not read 0FluffStart state.");
     }
-    populateFolders(response.folders || []);
+    const folders = response.folders || [];
+    folderNameById = new Map(folders.map((f) => [f.id, f.name]));
+    existingLinks = Array.isArray(response.existingLinks)
+      ? response.existingLinks
+      : [];
+    populateFolders(folders);
+    isConnected = true;
+    updateDuplicateNotice();
   } catch (err) {
     els.saveBtn.disabled = true;
     const detail = err?.message ? ` (${err.message})` : "";
@@ -137,13 +205,22 @@ function sendToMain(message) {
 
 async function syncFromMain() {
   clearStatus();
+  isConnected = false;
   els.saveBtn.disabled = false;
+  els.saveBtn.textContent = "Save Quick Link";
   try {
     const response = await sendToMain({ type: "GET_STATE" });
     if (!response?.ok) {
       throw new Error(response?.error || "Could not read 0FluffStart state.");
     }
-    populateFolders(response.folders || []);
+    const folders = response.folders || [];
+    folderNameById = new Map(folders.map((f) => [f.id, f.name]));
+    existingLinks = Array.isArray(response.existingLinks)
+      ? response.existingLinks
+      : [];
+    populateFolders(folders);
+    isConnected = true;
+    updateDuplicateNotice();
   } catch (err) {
     els.saveBtn.disabled = true;
     const detail = err?.message ? ` (${err.message})` : "";
@@ -172,6 +249,8 @@ async function init() {
 
   await syncFromMain();
 }
+
+els.urlInput.addEventListener("input", updateDuplicateNotice);
 
 els.folderSelect.addEventListener("change", () => {
   const isCreating = els.folderSelect.value === NEW_FOLDER_SENTINEL;

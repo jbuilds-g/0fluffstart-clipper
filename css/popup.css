@@ -8,6 +8,7 @@
   --accent: #4c9aff;
   --accent-text: #0b1220;
   --danger: #f87171;
+  --warning: #fbbf24;
   --success: #34d399;
   --radius: 10px;
   --font:
@@ -26,6 +27,7 @@
     --accent: #2563eb;
     --accent-text: #ffffff;
     --danger: #dc2626;
+    --warning: #b45309;
     --success: #059669;
   }
 }
@@ -205,6 +207,11 @@ body {
 .status-banner.error {
   border-color: var(--danger);
   color: var(--danger);
+}
+
+.status-banner.warning {
+  border-color: var(--warning);
+  color: var(--warning);
 }
 
 .status-banner.success {
