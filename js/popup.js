@@ -95,54 +95,6 @@ function updateDuplicateNotice() {
   els.saveBtn.textContent = "Already Exists";
 }
 
-function sendToMain(message) {
-  if (IS_FIREFOX) {
-    return ext.runtime.sendMessage(activeTargetId, message);
-  }
-  return new Promise((resolve, reject) => {
-    try {
-      ext.runtime.sendMessage(activeTargetId, message, (response) => {
-        const err = ext.runtime.lastError;
-        if (err) {
-          reject(new Error(err.message));
-          return;
-        }
-        resolve(response);
-      });
-    } catch (err) {
-      reject(err);
-    }
-  });
-}
-
-async function syncFromMain() {
-  clearStatus();
-  isConnected = false;
-  els.saveBtn.disabled = false;
-  els.saveBtn.textContent = "Save Quick Link";
-  try {
-    const response = await sendToMain({ type: "GET_STATE" });
-    if (!response?.ok) {
-      throw new Error(response?.error || "Could not read 0FluffStart state.");
-    }
-    const folders = response.folders || [];
-    folderNameById = new Map(folders.map((f) => [f.id, f.name]));
-    existingLinks = Array.isArray(response.existingLinks)
-      ? response.existingLinks
-      : [];
-    populateFolders(folders);
-    isConnected = true;
-    updateDuplicateNotice();
-  } catch (err) {
-    els.saveBtn.disabled = true;
-    const detail = err?.message ? ` (${err.message})` : "";
-    showStatus(
-      `Could not connect to 0FluffStart. Ensure it is installed and check the Extension ID in ⚙.${detail}`,
-      "error",
-    );
-  }
-}
-
 function populateFolders(folders) {
   els.folderSelect.innerHTML = "";
 
