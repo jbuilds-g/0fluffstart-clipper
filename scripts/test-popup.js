@@ -1,5 +1,6 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const { createHash, createPublicKey } = require("node:crypto");
 const path = require("node:path");
 const test = require("node:test");
 const vm = require("node:vm");
@@ -212,4 +213,18 @@ test("both manifests use minimal MV3 permissions, shortcut, and icons", () => {
       );
     }
   }
+});
+
+test("Chromium public key preserves the authorized Clipper extension ID", () => {
+  const chrome = JSON.parse(fs.readFileSync(path.join(__dirname, "../manifest.json"), "utf8"));
+  const firefox = JSON.parse(fs.readFileSync(path.join(__dirname, "../manifest.firefox.json"), "utf8"));
+  const der = Buffer.from(chrome.key, "base64");
+  assert.equal(createPublicKey({ key: der, format: "der", type: "spki" }).asymmetricKeyType, "rsa");
+  const id = createHash("sha256")
+    .update(der)
+    .digest("hex")
+    .slice(0, 32)
+    .replace(/[0-9a-f]/g, (digit) => "abcdefghijklmnop"[parseInt(digit, 16)]);
+  assert.equal(id, "mdbaflkjkgdbhpcgfdndlpihgmikmdlm");
+  assert.equal(Object.hasOwn(firefox, "key"), false);
 });

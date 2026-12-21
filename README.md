@@ -64,7 +64,8 @@ The script generates:
 ### Unpacked Testing
 
 - **Firefox:** Open `about:debugging#/runtime/this-firefox`, select **Load Temporary Add-on...**, and choose `dist/firefox/manifest.json`.
-- **Chromium:** Open `chrome://extensions`, enable Developer mode, and select **Load unpacked** → `dist/chrome`. For communication with production 0FluffStart, the loaded Clipper must have the authorized Chrome Web Store ID (`mdbaflkjkgdbhpcgfdndlpihgmikmdlm`). If its ID differs, use the official store build or configure the development version of 0FluffStart to authorize the test build. Do not disable sender authorization.
+- **Chromium:** Extract the Chromium ZIP from GitHub or build from source. Open `chrome://extensions`, enable Developer mode, and select **Load unpacked** → the extracted folder (or `dist/chrome` when building from source). The included Chrome Web Store public key keeps the Clipper ID fixed at `mdbaflkjkgdbhpcgfdndlpihgmikmdlm`, which 0FluffStart v6.8.0 authorizes.
+- If 0FluffStart itself is installed unpacked, copy its extension ID from the extensions page, open Clipper's gear settings, enter that ID, and select **Apply**. If an older unpacked Clipper with a different ID is installed, remove it and load the updated package first.
 
 Run the dependency-free popup regression tests with:
 
