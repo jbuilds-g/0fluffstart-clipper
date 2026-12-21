@@ -13,6 +13,7 @@ const ignoreList = [
   ".vscode",
   "LICENSE",
   "README.md",
+  "PRIVACY.md",
   "manifest.json",
   "manifest.firefox.json",
 ];

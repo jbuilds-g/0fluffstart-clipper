@@ -6,6 +6,11 @@ const DEFAULT_MAIN_ID = IS_FIREFOX
   : "lgfflmhehhgomnkonfaljnfilangoebb";
 
 const TARGET_ID_STORAGE_KEY = "clipper_target_id";
+const LAST_FOLDER_STORAGE_KEY = "clipper_last_folder";
+const RESTRICTED_PROTOCOL =
+  /^(?:chrome|edge|brave|opera|vivaldi|chrome-extension|moz-extension|about|view-source|devtools):/i;
+const RESTRICTED_URL_WARNING =
+  "Browser pages can't be saved directly. Enter a web URL to save instead.";
 const NEW_FOLDER_SENTINEL = "__new_folder__";
 
 const els = {
@@ -27,6 +32,9 @@ let activeTargetId = DEFAULT_MAIN_ID;
 let existingLinks = [];
 let folderNameById = new Map();
 let isConnected = false;
+let connectionError = "";
+let isSaving = false;
+let lastFolderId = "";
 
 function showStatus(message, type = "info") {
   els.status.textContent = message;
@@ -61,25 +69,62 @@ function normalizeUrlForCompare(raw) {
   }
 }
 
-function updateDuplicateNotice() {
-  if (!isConnected) return;
-  const candidate = normalizeUrlForCompare(els.urlInput.value);
-  if (!candidate) {
-    clearStatus();
-    els.saveBtn.disabled = false;
-    els.saveBtn.textContent = "Save Quick Link";
-    return;
+function isRestrictedUrl(raw) {
+  const trimmed = raw.trim();
+  if (RESTRICTED_PROTOCOL.test(trimmed)) {
+    return true;
   }
 
-  const matches = existingLinks.filter(
-    (item) => normalizeUrlForCompare(item.url) === candidate,
-  );
+  try {
+    const withScheme = /^[a-z0-9+-.]+:/i.test(trimmed)
+      ? trimmed
+      : `https://${trimmed}`;
+    const parsed = new URL(withScheme);
+    const host = parsed.hostname
+      .toLowerCase()
+      .replace(/^www\./, "")
+      .replace(/\.$/, "");
+    const pathname = parsed.pathname.toLowerCase();
+    return (
+      RESTRICTED_PROTOCOL.test(parsed.protocol) ||
+      host === "chromewebstore.google.com" ||
+      host === "addons.mozilla.org" ||
+      (host === "chrome.google.com" &&
+        (pathname === "/webstore" || pathname.startsWith("/webstore/")))
+    );
+  } catch {
+    return false;
+  }
+}
+
+function updateUrlNotice() {
+  if (isSaving) return false;
+
+  els.saveBtn.textContent = "Save Quick Link";
+  if (isRestrictedUrl(els.urlInput.value)) {
+    showStatus(RESTRICTED_URL_WARNING, "warning");
+    els.saveBtn.disabled = true;
+    return false;
+  }
+
+  if (!isConnected) {
+    els.saveBtn.disabled = true;
+    if (connectionError) showStatus(connectionError, "error");
+    else clearStatus();
+    return false;
+  }
+
+  const candidate = normalizeUrlForCompare(els.urlInput.value);
+  const matches = candidate
+    ? existingLinks.filter(
+        (item) => normalizeUrlForCompare(item.url) === candidate,
+      )
+    : [];
 
   if (matches.length === 0) {
     clearStatus();
     els.saveBtn.disabled = false;
-    els.saveBtn.textContent = "Save Quick Link";
-    return;
+    return true;
   }
 
   const first = matches[0];
@@ -93,10 +138,11 @@ function updateDuplicateNotice() {
   );
   els.saveBtn.disabled = true;
   els.saveBtn.textContent = "Already Exists";
+  return false;
 }
 
 function populateFolders(folders) {
-  els.folderSelect.innerHTML = "";
+  els.folderSelect.textContent = "";
 
   const dashboardOption = document.createElement("option");
   dashboardOption.value = "";
@@ -133,6 +179,10 @@ function populateFolders(folders) {
   newFolderOption.value = NEW_FOLDER_SENTINEL;
   newFolderOption.textContent = "+ New folder...";
   els.folderSelect.appendChild(newFolderOption);
+
+  els.folderSelect.value = folderIds.has(lastFolderId) ? lastFolderId : "";
+  els.newFolderWrap.hidden = true;
+  els.newFolderInput.required = false;
 }
 
 function sendToMain(message) {
@@ -156,10 +206,9 @@ function sendToMain(message) {
 }
 
 async function syncFromMain() {
-  clearStatus();
   isConnected = false;
-  els.saveBtn.disabled = false;
-  els.saveBtn.textContent = "Save Quick Link";
+  connectionError = "";
+  updateUrlNotice();
   try {
     const response = await sendToMain({ type: "GET_STATE" });
     if (!response?.ok) {
@@ -172,19 +221,23 @@ async function syncFromMain() {
       : [];
     populateFolders(folders);
     isConnected = true;
-    updateDuplicateNotice();
+    updateUrlNotice();
   } catch (err) {
-    els.saveBtn.disabled = true;
     const detail = err?.message ? ` (${err.message})` : "";
-    showStatus(
-      `Could not connect to 0FluffStart. Ensure it is installed and check the Extension ID in ⚙.${detail}`,
-      "error",
-    );
+    connectionError = `Could not connect to 0FluffStart. Ensure it is installed and check the Extension ID in ⚙.${detail}`;
+    updateUrlNotice();
   }
 }
 
 async function init() {
-  const stored = await ext.storage.local.get([TARGET_ID_STORAGE_KEY]);
+  els.saveBtn.disabled = true;
+  const stored = await ext.storage.local.get([
+    TARGET_ID_STORAGE_KEY,
+    LAST_FOLDER_STORAGE_KEY,
+  ]);
+  if (typeof stored?.[LAST_FOLDER_STORAGE_KEY] === "string") {
+    lastFolderId = stored[LAST_FOLDER_STORAGE_KEY];
+  }
   if (
     typeof stored?.[TARGET_ID_STORAGE_KEY] === "string" &&
     stored[TARGET_ID_STORAGE_KEY].trim()
@@ -202,7 +255,7 @@ async function init() {
   await syncFromMain();
 }
 
-els.urlInput.addEventListener("input", updateDuplicateNotice);
+els.urlInput.addEventListener("input", updateUrlNotice);
 
 els.folderSelect.addEventListener("change", () => {
   const isCreating = els.folderSelect.value === NEW_FOLDER_SENTINEL;
@@ -231,7 +284,7 @@ els.saveTargetIdBtn.addEventListener("click", async () => {
 
 els.form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  clearStatus();
+  if (!updateUrlNotice()) return;
 
   const isCreatingFolder = els.folderSelect.value === NEW_FOLDER_SENTINEL;
   const newFolderName = isCreatingFolder ? els.newFolderInput.value.trim() : "";
@@ -242,6 +295,8 @@ els.form.addEventListener("submit", async (event) => {
     return;
   }
 
+  const parentId = isCreatingFolder ? null : els.folderSelect.value || null;
+  isSaving = true;
   els.saveBtn.disabled = true;
   try {
     const response = await sendToMain({
@@ -249,7 +304,7 @@ els.form.addEventListener("submit", async (event) => {
       payload: {
         name: els.nameInput.value.trim(),
         url: els.urlInput.value.trim(),
-        parentId: isCreatingFolder ? null : els.folderSelect.value || null,
+        parentId,
         newFolderName,
       },
     });
@@ -258,11 +313,22 @@ els.form.addEventListener("submit", async (event) => {
       throw new Error(response?.error || "Failed to save link.");
     }
 
-    showStatus("Saved to 0FluffStart.", "success");
+    lastFolderId = response.createdFolder?.id ?? parentId ?? "";
+    try {
+      await ext.storage.local.set({ [LAST_FOLDER_STORAGE_KEY]: lastFolderId });
+      showStatus("Saved to 0FluffStart.", "success");
+    } catch {
+      showStatus(
+        "Saved to 0FluffStart, but could not remember the destination.",
+        "success",
+      );
+    }
     setTimeout(() => window.close(), 650);
   } catch (err) {
-    els.saveBtn.disabled = false;
-    showStatus(err?.message || "Failed to save link.", "error");
+    isSaving = false;
+    if (updateUrlNotice()) {
+      showStatus(err?.message || "Failed to save link.", "error");
+    }
   }
 });
 
