@@ -1,87 +1,82 @@
 # 0FluffStart Clipper
 
-> [!NOTE]
-> **Status: Experimental** — This extension is currently in early development and requires the `development` branch of `0FluffStart` until the next Chrome Web Store release.
-
-A minimalist companion browser extension for **[0FluffStart](https://github.com/jbuilds-g/0FluffStart)** that lets you save the current tab directly to your dashboard or folders in one click.
+A minimalist companion browser extension for [0FluffStart](https://github.com/jbuilds-g/0FluffStart) that lets you save the current tab directly to your dashboard or folders.
 
 ## Features
 
-- **Instant Page Capture**: Automatically fills in the active tab's title and URL (both editable before saving).
-- **Flexible Routing**: Save links to your **Dashboard**, any **existing folder** (including nested folders), or **create a new folder** inline.
-- **Live Dashboard Sync**: Saved links and folders appear immediately in open `0FluffStart` New Tab pages.
-- **Adaptive Theme**: Clean, lightweight UI that automatically follows your browser's light or dark mode.
-- **Privacy-First**: Uses only `activeTab` and `storage` permissions—no broad website access, no analytics, and no external servers.
+- **Instant Page Capture:** Automatically fills in the current tab's title and URL, both editable before saving.
+- **Flexible Destinations:** Save links to the Dashboard, existing folders (including nested folders), or create a new folder.
+- **Remembered Destination:** Automatically selects the last used folder if it still exists.
+- **Duplicate Detection:** Detects existing Quick Links even when URL capitalization, leading `www.`, or trailing slashes differ.
+- **Restricted Page Protection:** Prevents saving unsupported browser and extension-store pages.
+- **Live Dashboard Sync:** Saved links and folders appear in open 0FluffStart tabs.
+- **Keyboard Shortcut:** Open Clipper with `Alt+Shift+S`.
+- **Adaptive Theme:** Follows the browser's light or dark appearance.
+- **Privacy-First:** Only requests `activeTab` and `storage`; no telemetry, accounts, or external servers.
 
 ## Requirements
 
-- **[0FluffStart](https://github.com/jbuilds-g/0FluffStart)** installed and enabled (with the cross-extension background bridge).
-- **Node.js** (only needed to run `scripts/build.js` for packaging Chrome/Firefox builds).
+- [0FluffStart v6.8.0 or later](https://github.com/jbuilds-g/0FluffStart/releases) installed and enabled as a browser extension in the same browser.
+- Firefox or a supported Chromium-based browser.
+- Node.js is only required when building from source.
 
-> [!NOTE]
-> (Experimental / Pre-Release Testing):\*\* The current Chrome Web Store release of `0FluffStart` (`lgfflmhehhgomnkonfaljnfilangoebb`) does not include the background bridge yet. Until the next store update is published, load `0FluffStart` from its [`development` branch](https://github.com/jbuilds-g/0FluffStart/tree/development) as an unpacked extension to use `0FluffStart Clipper`.
+> [!IMPORTANT]
+> Clipper works with the 0FluffStart browser extension, not the standalone website/PWA. Chrome users need the v6.8.0 update before using Clipper.
+
+## Installation
+
+### Firefox
+
+1. Install or update [0FluffStart from Firefox Add-ons](https://addons.mozilla.org/addon/0flufstart/) to v6.8.0 or later.
+2. Install 0FluffStart Clipper from Firefox Add-ons when available, or install a signed Clipper XPI from the [GitHub releases](https://github.com/jbuilds-g/0fluffstart-clipper/releases) if one is provided.
+3. Open Clipper using its toolbar button or `Alt+Shift+S`.
+
+### Chromium (Chrome, Edge, Brave)
+
+1. Install or update [0FluffStart from the Chrome Web Store](https://chromewebstore.google.com/detail/lgfflmhehhgomnkonfaljnfilangoebb) to v6.8.0 or later.
+2. Install [0FluffStart Clipper](https://chromewebstore.google.com/detail/mdbaflkjkgdbhpcgfdndlpihgmikmdlm) from the Chrome Web Store when available.
+3. Open Clipper using its toolbar button or `Alt+Shift+S`.
+
+### Usage
+
+1. Navigate to a webpage and open Clipper.
+2. Review or edit the automatically populated name and URL.
+3. Choose the Dashboard, an existing folder, or create a new folder.
+4. Select **Save Quick Link**.
+
+The popup remembers your last destination and warns if a link already exists. The main extension's official ID is selected automatically; the gear button can be used to configure a different target ID for testing.
 
 ## Building Chrome & Firefox Packages
 
-1. Clone or download this repository:
-   ```bash
-   git clone [https://github.com/jbuilds-g/0fluffstart-clipper.git](https://github.com/jbuilds-g/0fluffstart-clipper.git)
-   ```
-2. Open the `0fluffstart-clipper` folder in VS Code.
-3. Open the integrated terminal (`Ctrl+`` ` or **Terminal → New Terminal**) and run:
-   ```bash
-   node scripts/build.js
-   ```
+Clone the repository and run the build script:
 
-This generates:
-
-- `dist/chrome/` and `0fluffstart-clipper-chrome-v<version>.zip`
-- `dist/firefox/` and `0fluffstart-clipper-firefox-v<version>.zip`
-
-## Installation & Testing (Unpacked)
-
-### 1. Set up `0FluffStart` (`development` branch)
-
-1. Clone or download the `development` branch of [0FluffStart](https://github.com/jbuilds-g/0FluffStart/tree/development).
-2. Open the `0FluffStart` folder in VS Code, open the terminal, and run `node scripts/build.js`.
-3. Load `0FluffStart` in your browser:
-   - **Chrome**: Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select `dist/chrome` (or the root folder). Copy the generated Extension ID.
-   - **Firefox**: Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on...**, and select `dist/firefox/manifest.json`.
-
-### 2. Install `0FluffStart Clipper`
-
-1. Clone or download [0fluffstart-clipper](https://github.com/jbuilds-g/0fluffstart-clipper) (and run `node scripts/build.js` if you want `dist/` builds).
-2. Load it in your browser:
-   - **Chrome / Chromium**:
-     1. Open `chrome://extensions` with **Developer mode** enabled.
-     2. Click **Load unpacked** and select `0fluffstart-clipper/dist/chrome` (or the root `0fluffstart-clipper` folder).
-     3. By default, the clipper targets `0FluffStart`'s Chrome Web Store ID (`lgfflmhehhgomnkonfaljnfilangoebb`). Since you are testing the unpacked `development` build, click the **⚙** button in the clipper popup, paste the Extension ID from step 1, and click **Apply**.
-   - **Firefox**:
-     1. Make sure you ran `node scripts/build.js` so `dist/firefox/manifest.json` is generated from `manifest.firefox.json`.
-     2. Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on...**, and select `0fluffstart-clipper/dist/firefox/manifest.json`.
-     3. Firefox automatically connects to `0fluffstart-v2@extension.local`.
-
-## Project Structure
-
-```text
-0fluffstart-clipper/
-├── css/
-│   └── popup.css             # Self-contained light/dark popup styles
-├── js/
-│   └── popup.js              # Tab capture, folder tree, and cross-extension messaging
-├── scripts/
-│   └── build.js              # Packages Chrome & Firefox dist folders and release zips
-├── manifest.json             # Chrome Manifest V3 configuration
-├── manifest.firefox.json     # Firefox Manifest V3 configuration
-├── popup.html                # Clipper popup UI
-└── LICENSE
+```bash
+git clone https://github.com/jbuilds-g/0fluffstart-clipper.git
+cd 0fluffstart-clipper
+node scripts/build.js
 ```
 
-## How It Works
+The script generates:
 
-1. Opening the popup queries the active tab's title and URL via `tabs.query` (`activeTab`).
-2. The clipper sends a `GET_STATE` message to `0FluffStart`'s background listener to fetch your current folder hierarchy.
-3. Submitting the form sends `SAVE_LINK` back to `0FluffStart`, which validates the URL, creates a new folder if requested, and writes to `0FluffStart`'s `storage.local`.
+- `dist/chrome/` and `0fluffstart-clipper-chrome-v1.0.0.zip`
+- `dist/firefox/` and `0fluffstart-clipper-firefox-v1.0.0.zip`
+
+### Unpacked Testing
+
+- **Firefox:** Open `about:debugging#/runtime/this-firefox`, select **Load Temporary Add-on...**, and choose `dist/firefox/manifest.json`.
+- **Chromium:** Open `chrome://extensions`, enable Developer mode, and select **Load unpacked** → `dist/chrome`. For communication with production 0FluffStart, the loaded Clipper must have the authorized Chrome Web Store ID (`mdbaflkjkgdbhpcgfdndlpihgmikmdlm`). If its ID differs, use the official store build or configure the development version of 0FluffStart to authorize the test build. Do not disable sender authorization.
+
+Run the dependency-free popup regression tests with:
+
+```bash
+node --test scripts/test-popup.js
+```
+
+## Privacy
+
+Clipper only reads the active tab when invoked. It requests folder and existing link information to display destinations and detect duplicates, and saves the selected link through local extension messaging. It retains only the target extension ID and last destination folder in local storage.
+
+See [PRIVACY.md](./PRIVACY.md) for details.
 
 ## License
 

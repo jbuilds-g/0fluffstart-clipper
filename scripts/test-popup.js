@@ -206,6 +206,10 @@ test("both manifests use minimal MV3 permissions, shortcut, and icons", () => {
     }
     if (file === "manifest.firefox.json") {
       assert.equal(manifest.browser_specific_settings.gecko.id, "0fluffstart-clipper@extension.local");
+      assert.deepEqual(
+        manifest.browser_specific_settings.gecko.data_collection_permissions,
+        { required: ["none"] },
+      );
     }
   }
 });
